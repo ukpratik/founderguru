@@ -11,10 +11,10 @@ android {
     namespace = "io.github.ukpratik.founderguru"
 
     defaultConfig {
-        applicationId = "io.github.ukpratik.founderguru" // permanent (D-020, ADR-009)
+        applicationId = "io.github.ukpratik.founderguru" // permanent (D-020, ADR-009); the Play build adds ".play" (ADR-010)
         // versionCode = MAJOR × 10000 + MINOR × 100 + PATCH (LLD §9, ADR-006): 1.0.0 → 10000.
-        versionCode = 10000
-        versionName = "1.0.0"
+        versionCode = 10001
+        versionName = "1.0.1"
     }
 
     // D-021 / ADR-006: the GitHub-release key lives in ~/.android-keys/, its passwords in ~/.gradle/gradle.properties
@@ -26,6 +26,14 @@ android {
                 storePassword = providers.gradleProperty("founderguru.release.storePassword").get()
                 keyAlias = providers.gradleProperty("founderguru.release.keyAlias").get()
                 keyPassword = providers.gradleProperty("founderguru.release.keyPassword").get()
+            }
+        }        // Google Play: its own package name and upload key (founderguru.play.*), so it never collides with F-Droid (ADR-010).
+        providers.gradleProperty("founderguru.play.storeFile").orNull?.let { storeFilePath ->
+            create("play") {
+                storeFile = file(storeFilePath)
+                storePassword = providers.gradleProperty("founderguru.play.storePassword").get()
+                keyAlias = providers.gradleProperty("founderguru.play.keyAlias").get()
+                keyPassword = providers.gradleProperty("founderguru.play.keyPassword").get()
             }
         }
     }
@@ -41,6 +49,13 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }        // Google Play build: `./gradlew :app:bundlePlay`. Same code as release, package io.github.ukpratik.founderguru.play
+        // and the Play upload key. F-Droid's assembleRelease is unchanged (ADR-010).
+        create("play") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".play"
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.findByName("play")
         }
     }
 

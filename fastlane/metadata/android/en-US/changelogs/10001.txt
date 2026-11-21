@@ -1,0 +1,1 @@
+No changes to how FounderGuru works. This release adds a separate Google Play edition with its own app ID, so it can sit next to the F-Droid and GitHub versions.

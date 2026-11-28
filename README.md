@@ -106,6 +106,10 @@ fastlane/            store listing texts, changelogs and images (used by F-Droid
 
 Bug reports, source suggestions and pull requests are welcome; see [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version: FOSS dependencies only, no tracking, tests with the code, and `scripts/ci.sh` green.
 
+## Support
+
+FounderGuru is free, with no ads and no tracking. If it's useful to you, you can support its development on [GitHub Sponsors](https://github.com/sponsors/ukpratik). Starring the repo or telling a friend about it helps too.
+
 ## Licence
 
 GNU General Public License v3.0 or later. See [`LICENSE`](LICENSE). Bundled fonts (Newsreader, Inter) are under the SIL Open Font License 1.1 and the icons are Material Symbols (Apache-2.0); every library is listed in the app under Settings › About › Open-source licences. Headlines, snippets and images belong to their publishers.

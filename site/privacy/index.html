@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · FounderGuru</title>
+  <meta name="description" content="FounderGuru privacy policy: no server, no account, no ads, no analytics. Nothing about you is sent to the developer.">
+  <link rel="canonical" href="https://ukpratik.github.io/founderguru/privacy/">
+  <meta name="theme-color" content="#A3361C">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" href="../icon.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FounderGuru">
+  <meta property="og:title" content="Privacy policy · FounderGuru">
+  <meta property="og:description" content="FounderGuru privacy policy: no server, no account, no ads, no analytics. Nothing about you is sent to the developer.">
+  <meta property="og:url" content="https://ukpratik.github.io/founderguru/privacy/">
+  <meta property="og:image" content="https://ukpratik.github.io/founderguru/og.png">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="500">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy policy · FounderGuru">
+  <meta name="twitter:description" content="FounderGuru privacy policy: no server, no account, no ads, no analytics. Nothing about you is sent to the developer.">
+  <meta name="twitter:image" content="https://ukpratik.github.io/founderguru/og.png">
+</head>
+<body>
+<main>
+  <a class="brand" href="../"><img src="../icon.png" alt=""> FounderGuru</a>
+  <h1>Privacy policy</h1>
+  <p>FounderGuru · applies to version 1.0.0 and later · updated 2026-11-07</p>
+  <p><strong>Short version:</strong> FounderGuru has no server, no account, no ads, no analytics and no crash reporting. Nothing about you is sent to the developer. The app downloads public news feeds and images directly from the publishers, like a browser would.</p>
+  <h2>What leaves your phone</h2>
+  <ul>
+    <li><strong>Feed requests.</strong> To show stories, the app downloads the public RSS/Atom feed of each source that is switched on, directly from the publisher's server, plus <code>hnrss.org</code> (a third-party proxy that publishes the Show HN feed). The full list is in the <a href="../#sources">README</a> and in the app under Settings › About › Sources. The request carries the app's name and version (<code>FounderGuru/1.0.0 (+https://github.com/ukpratik/founderguru)</code>) and standard caching headers. It carries no identifier, region, saved story or search.</li>
+    <li><strong>Images.</strong> Thumbnails are loaded from the image hosts named in the feeds (usually the publisher's own servers or their image CDN).</li>
+    <li><strong>Opening a story.</strong> The story opens in your browser or a Custom Tab, and from then on the publisher's own privacy policy applies.</li>
+    <li><strong>Sharing.</strong> Only when you tap Share: the headline, link and an app link go to the app you pick.</li>
+    <li><strong>Feedback.</strong> Only when you tap Send feedback, which opens the GitHub issue tracker in your browser. Copy diagnostics copies the app version, Android version, settings such as theme and digest, and the status of each source to your clipboard; it never includes your region, saved stories, URLs or searches, and nothing is sent unless you paste it somewhere.</li>
+  </ul>
+  <p>Every server you connect to sees your IP address and the time of the request, as with any web request. FounderGuru does not control those servers.</p>
+  <h2>What stays on your phone</h2>
+  <p>Downloaded stories (pruned after 14 days unless saved), your saved stories, your region, the stories you opened (to grey out visited headlines), the time of your last visit, and your settings. Searches are never stored. If Android backup is on, Android may copy the app's database and settings to your own Google account; the app itself never uploads anything. Uninstalling the app deletes everything.</p>
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Internet</strong> and <strong>network state</strong>: to download feeds and to show the offline state.</li>
+    <li><strong>Notifications</strong> (Android 13+): asked for only when you choose a weekly or daily digest. Saying no keeps the digest off.</li>
+    <li><strong>Run at startup</strong> and <strong>prevent sleep</strong> (<code>RECEIVE_BOOT_COMPLETED</code>, <code>WAKE_LOCK</code>): used by Android's WorkManager to keep the background refresh and the digest scheduled. Background refresh can be turned off in Settings.</li>
+  </ul>
+  <p>No location, contacts, storage, camera, microphone or advertising ID.</p>
+  <h2>Children</h2>
+  <p>FounderGuru is a general news reader and collects no personal data from anyone, including children.</p>
+  <h2>Changes and contact</h2>
+  <p>Changes to this policy are made in this file, in the public repository, and noted in the release changelog. Questions: email UK Group at <a href="mailto:pratikuk99@gmail.com">pratikuk99@gmail.com</a>, see <a href="https://ukpratik.github.io/founderguru/contact/">https://ukpratik.github.io/founderguru/contact/</a>, or open an issue at <a href="https://github.com/ukpratik/founderguru/issues">https://github.com/ukpratik/founderguru/issues</a>.</p>
+
+  <footer>
+    <a href="../">Home</a> · <a href="../contact/">Contact</a> · <a href="../privacy/">Privacy</a> · <a href="https://github.com/ukpratik/founderguru">Source code</a> · <a href="https://ukpratik.github.io/awesomeaiapplications/">More apps from UK Group</a> · GPL-3.0-or-later
+  </footer>
+</main>
+</body>
+</html>

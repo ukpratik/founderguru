@@ -1,0 +1,1 @@
+Adds a Contact section in About: publisher, email and website.

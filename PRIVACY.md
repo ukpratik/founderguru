@@ -9,7 +9,7 @@ FounderGuru · applies to version 1.0.0 and later · updated 2026-11-07
 - **Images.** Thumbnails are loaded from the image hosts named in the feeds (usually the publisher's own servers or their image CDN).
 - **Opening a story.** The story opens in your browser or a Custom Tab, and from then on the publisher's own privacy policy applies.
 - **Sharing.** Only when you tap Share: the headline, link and an app link go to the app you pick.
-- **Feedback.** Only when you tap Send feedback, which opens the GitHub issue tracker in your browser. Copy diagnostics copies the app version, Android version, settings such as theme and digest, and the status of each source to your clipboard; it never includes your region, saved stories, URLs or searches, and nothing is sent unless you paste it somewhere.
+- **Feedback.** Only when you tap Send feedback, which opens the GitHub issue tracker in your browser, or tap the email address in About, which opens your email app on a new message (or copies the address if there is no email app); nothing is sent unless you send it. Copy diagnostics copies the app version, Android version, settings such as theme and digest, and the status of each source to your clipboard; it never includes your region, saved stories, URLs or searches, and nothing is sent unless you paste it somewhere.
 
 Every server you connect to sees your IP address and the time of the request, as with any web request. FounderGuru does not control those servers.
 
@@ -27,4 +27,11 @@ No location, contacts, storage, camera, microphone or advertising ID.
 FounderGuru is a general news reader and collects no personal data from anyone, including children.
 
 ## Changes and contact
-Changes to this policy are made in this file, in the public repository, and noted in the release changelog. Questions: open an issue at <https://github.com/ukpratik/founderguru/issues>.
+Changes to this policy are made in this file, in the public repository, and noted in the release changelog.
+
+FounderGuru is published by **UK Group**. Questions about the app or this policy:
+- **Email:** <pratikuk99@gmail.com>
+- **Website:** <https://ukpratik.github.io/founderguru/> (contact page: <https://ukpratik.github.io/founderguru/contact/>)
+- **Issues:** <https://github.com/ukpratik/founderguru/issues>
+
+The same details are in the app under Settings › About › Contact.

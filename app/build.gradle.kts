@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId = "io.github.ukpratik.founderguru" // permanent (D-020, ADR-009); the Play build adds ".play" (ADR-010)
         // versionCode = MAJOR × 10000 + MINOR × 100 + PATCH (LLD §9, ADR-006): 1.0.0 → 10000.
-        versionCode = 10001
-        versionName = "1.0.1"
+        versionCode = 10002
+        versionName = "1.0.2"
     }
 
     // D-021 / ADR-006: the GitHub-release key lives in ~/.android-keys/, its passwords in ~/.gradle/gradle.properties

@@ -377,7 +377,7 @@ fun openNotificationSettings(context: Context) {
     runCatching { context.startActivity(intent) }
 }
 
-/** About (SCR-09, US-010, US-013, NFR-010): licence, privacy, sources, every third-party host, help and diagnostics. */
+/** About (SCR-09, US-010, US-013, NFR-010): publisher contact, licence, privacy, sources, every third-party host, help and diagnostics. */
 @Composable
 fun AboutScreen(
     version: String,
@@ -386,6 +386,7 @@ fun AboutScreen(
     donateUrl: String?,
     onBack: () -> Unit,
     onOpen: (String) -> Unit,
+    onEmail: (String) -> Unit,
     onSources: () -> Unit,
     onCopyDiagnostics: () -> Unit,
     onLicences: () -> Unit = {},
@@ -396,8 +397,23 @@ fun AboutScreen(
         BackBar(stringResource(R.string.settings_title), onBack)
         LazyColumn(Modifier.fillMaxSize().testTag("about")) {
             item { ScreenTitle(stringResource(R.string.about_title), stringResource(R.string.about_lede, version)) }
+            // Publisher contact (Google Play News and Magazines policy): matches the website's contact page.
+            item { SectionHeader(stringResource(R.string.about_group_contact)) }
             item {
-                SettingsRow(R.drawable.ic_lock, stringResource(R.string.about_privacy), stringResource(R.string.about_privacy_body), null, trailing = Trailing.NONE)
+                SettingsRow(R.drawable.ic_info, stringResource(R.string.about_publisher), stringResource(R.string.about_publisher_name), null, Modifier.testTag("contact-publisher"), trailing = Trailing.NONE)
+            }
+            item {
+                SettingsRow(R.drawable.ic_mail, stringResource(R.string.about_email), AboutLinks.EMAIL, { onEmail(AboutLinks.EMAIL) }, Modifier.testTag("contact-email"), trailing = Trailing.EXTERNAL)
+            }
+            item {
+                SettingsRow(R.drawable.ic_global, stringResource(R.string.about_website), AboutLinks.WEBSITE, { onOpen(AboutLinks.WEBSITE) }, Modifier.testTag("contact-website"), trailing = Trailing.EXTERNAL)
+            }
+            item {
+                SettingsRow(R.drawable.ic_open_in_browser, stringResource(R.string.about_contact_page), AboutLinks.CONTACT, { onOpen(AboutLinks.CONTACT) }, Modifier.testTag("contact-page"), trailing = Trailing.EXTERNAL)
+            }
+            item { SectionHeader(stringResource(R.string.about_group_app)) }
+            item {
+                SettingsRow(R.drawable.ic_lock, stringResource(R.string.about_privacy), stringResource(R.string.about_privacy_body, AboutLinks.EMAIL, AboutLinks.WEBSITE), null, trailing = Trailing.NONE)
             }
             item {
                 SettingsRow(R.drawable.ic_code, stringResource(R.string.about_code), stringResource(R.string.about_code_sub), { onOpen(AboutLinks.REPO) }, trailing = Trailing.EXTERNAL)
@@ -468,5 +484,10 @@ fun AboutSourcesScreen(sources: List<SourceDef>, onBack: () -> Unit, onOpen: (St
 object AboutLinks {
     const val REPO = "https://github.com/ukpratik/founderguru"
     const val ISSUES = "$REPO/issues"
+
+    /** Publisher contact (Play News and Magazines policy); the website's contact page lists the same details. */
+    const val EMAIL = "pratikuk99@gmail.com"
+    const val WEBSITE = "https://ukpratik.github.io/founderguru/"
+    const val CONTACT = "${WEBSITE}contact/"
     val DONATE: String? = null
 }

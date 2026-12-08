@@ -6,6 +6,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -203,6 +205,7 @@ fun MainScaffold(container: AppContainer, globalOnly: Boolean, dark: Boolean, me
     val undoText = stringResource(R.string.undo)
     val noApp = stringResource(R.string.snack_no_app)
     val diagnosticsText = stringResource(R.string.snack_diagnostics)
+    val emailCopied = stringResource(R.string.snack_email_copied)
     val settings by container.settings.settings.collectAsStateWithLifecycle(null)
 
     fun go(top: TopLevel) {
@@ -376,6 +379,12 @@ fun MainScaffold(container: AppContainer, globalOnly: Boolean, dark: Boolean, me
                     donateUrl = AboutLinks.DONATE,
                     onBack = { nav.popBackStack() },
                     onOpen = { open(it) },
+                    onEmail = { address ->
+                        if (!sendEmail(context, address)) {
+                            copyText(context, address, address)
+                            scope.launch { snackbar.showSnackbar(emailCopied, duration = duration) }
+                        }
+                    },
                     onSources = { nav.navigate(AboutSources) },
                     onLicences = { nav.navigate(AboutLicences) },
                     onCopyDiagnostics = {
@@ -491,6 +500,10 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 }
 
 private fun copy(context: Context, url: String) = copyText(context, url, url)
+
+/** Opens the user's email app on a new message to [address]; false when no app handles `mailto:`. */
+private fun sendEmail(context: Context, address: String): Boolean =
+    runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", address, null))) }.isSuccess
 
 private fun copyText(context: Context, label: String, text: String) {
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, text))

@@ -3,6 +3,7 @@ package io.github.ukpratik.founderguru.platform
 
 import android.app.Activity
 import android.content.Context
+import com.google.android.play.core.review.ReviewInfo
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
@@ -16,14 +17,21 @@ object StoreReviews {
 private class PlayStoreReview(private val context: Context) : StoreReview {
     override val available = true
 
-    override suspend fun launch(activity: Activity) {
-        try {
-            val manager = ReviewManagerFactory.create(context)
-            manager.launchReview(activity, manager.requestReview())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            // Silent on failure (no Play Store, quota, offline): the user is never told.
-        }
+    // Silent on failure (no Play Store, quota, offline): the user is never told.
+    override suspend fun request(activity: Activity): Any? = try {
+        ReviewManagerFactory.create(context).requestReview()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    override suspend fun show(activity: Activity, ticket: Any): Boolean = try {
+        ReviewManagerFactory.create(context).launchReview(activity, ticket as ReviewInfo)
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
     }
 }

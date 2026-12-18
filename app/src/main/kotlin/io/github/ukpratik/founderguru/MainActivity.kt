@@ -73,10 +73,13 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         val container = (application as FounderGuruApp).container
+        val store = container.storeReview
         lifecycleScope.launch {
-            container.review.onResume {
-                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) container.storeReview.launch(this@MainActivity)
-            }
+            container.review.onResume(
+                inForeground = { lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !isFinishing },
+                request = { store.request(this@MainActivity) },
+                show = { ticket -> store.show(this@MainActivity, ticket) },
+            )
         }
     }
 

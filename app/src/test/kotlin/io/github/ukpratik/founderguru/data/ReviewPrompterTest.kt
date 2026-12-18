@@ -23,11 +23,31 @@ class ReviewPrompterTest {
     private fun TestScope.store(scope: CoroutineScope = backgroundScope) =
         SettingsStore(PreferenceDataStoreFactory.create(scope = scope) { File(dir, "settings.preferences_pb") })
 
+    private var requests = 0
+    private var shows = 0
+
+    /** Fake Play flow. [inForeground] is the activity check; [whilePreparing] runs while Play prepares the dialog. */
+    private suspend fun ReviewPrompter.returnNow(
+        inForeground: () -> Boolean = { true },
+        ticket: Any? = "ticket",
+        launches: Boolean = true,
+        whilePreparing: () -> Unit = {},
+    ): Boolean = onResume(
+        inForeground = inForeground,
+        request = { requests++; whilePreparing(); ticket },
+        show = { t -> assertThat(t).isEqualTo(ticket); shows++; launches },
+    )
+
     private suspend fun ReviewPrompter.readAndReturn(): Boolean {
-        var launched = false
         onStoryOpened()
-        onResume { launched = true }
-        return launched
+        return returnNow()
+    }
+
+    /** Opens the 4 stories the policy needs, the last return being made by [lastReturn]. */
+    private suspend fun ReviewPrompter.fourthReturn(lastReturn: suspend ReviewPrompter.() -> Boolean): Boolean {
+        repeat(3) { assertThat(readAndReturn()).isFalse() }
+        onStoryOpened()
+        return lastReturn()
     }
 
     @Test fun `asks on the return from the 4th story, then not again this session`() = runTest {
@@ -49,9 +69,7 @@ class ReviewPrompterTest {
         repeat(4) { prompter.readAndReturn() } // asked once
         val nextSession = ReviewPrompter(settings, policy, this, available = true)
         now += 86_400_000L
-        var launched = false
-        nextSession.onResume { launched = true }
-        assertThat(launched).isFalse()
+        assertThat(nextSession.returnNow()).isFalse()
         assertThat(nextSession.readAndReturn()).isTrue()
     }
 
@@ -74,5 +92,58 @@ class ReviewPrompterTest {
         val prompter = ReviewPrompter(settings, policy, this, available = false)
         repeat(6) { assertThat(prompter.readAndReturn()).isFalse() }
         assertThat(settings.current().review.storiesOpenedCount).isEqualTo(0)
+    }
+
+    // BUG-014: the foreground check runs before Play prepares the dialog and again before it is shown, and a skipped
+    // attempt uses up neither the day nor one of the 5 asks.
+
+    @Test fun `not in the foreground on return - no request, no ask used, the next return asks`() = runTest {
+        val settings = store()
+        val prompter = ReviewPrompter(settings, policy, this, available = true)
+        assertThat(prompter.fourthReturn { returnNow(inForeground = { false }) }).isFalse()
+        assertThat(requests).isEqualTo(0)
+        assertThat(settings.current().review.reviewAskCount).isEqualTo(0)
+        assertThat(settings.current().review.lastReviewAskEpochDay).isNull()
+        assertThat(prompter.readAndReturn()).isTrue() // same session, same day
+        assertThat(settings.current().review.reviewAskCount).isEqualTo(1)
+    }
+
+    @Test fun `left the app while Play prepared the dialog - no dialog, no ask used`() = runTest {
+        val settings = store()
+        val prompter = ReviewPrompter(settings, policy, this, available = true)
+        var resumed = true
+        val launched = prompter.fourthReturn { returnNow(inForeground = { resumed }, whilePreparing = { resumed = false }) }
+        assertThat(launched).isFalse()
+        assertThat(requests).isEqualTo(1)
+        assertThat(shows).isEqualTo(0)
+        assertThat(settings.current().review.reviewAskCount).isEqualTo(0)
+        assertThat(settings.current().review.lastReviewAskEpochDay).isNull()
+        assertThat(prompter.readAndReturn()).isTrue() // back again later the same day: asks now
+        assertThat(shows).isEqualTo(1)
+    }
+
+    @Test fun `opened another story while Play prepared the dialog - no dialog over it, no ask used`() = runTest {
+        val settings = store()
+        val prompter = ReviewPrompter(settings, policy, this, available = true)
+        // The Custom Tab is launched before the activity pauses, so it is still RESUMED here: only the open is seen.
+        val launched = prompter.fourthReturn { returnNow(whilePreparing = { prompter.onStoryOpened() }) }
+        assertThat(launched).isFalse()
+        assertThat(shows).isEqualTo(0)
+        assertThat(settings.current().review.reviewAskCount).isEqualTo(0)
+        assertThat(prompter.returnNow()).isTrue() // the return from that story asks
+        assertThat(shows).isEqualTo(1)
+    }
+
+    @Test fun `Play failing to prepare or launch uses no ask`() = runTest {
+        val settings = store()
+        val prompter = ReviewPrompter(settings, policy, this, available = true)
+        assertThat(prompter.fourthReturn { returnNow(ticket = null) }).isFalse()
+        assertThat(shows).isEqualTo(0)
+        prompter.onStoryOpened()
+        assertThat(prompter.returnNow(launches = false)).isFalse()
+        assertThat(shows).isEqualTo(1)
+        assertThat(settings.current().review.reviewAskCount).isEqualTo(0)
+        assertThat(prompter.readAndReturn()).isTrue()
+        assertThat(settings.current().review.reviewAskCount).isEqualTo(1)
     }
 }

@@ -17,10 +17,17 @@ interface StoreReview {
     val available: Boolean
 
     /**
-     * Asks Google Play for its rating dialog. Google never says whether the dialog was shown or whether the user rated,
-     * and shows nothing to people who already rated or are over its quota. Never throws; failures are silent.
+     * Prepares Google Play's rating dialog (`requestReview`, an IPC to the Play Store that takes a moment). Returns the
+     * ticket for [show], or null if Play can't (no Play Store, offline). Never throws; failures are silent.
      */
-    suspend fun launch(activity: Activity)
+    suspend fun request(activity: Activity): Any?
+
+    /**
+     * Launches the dialog prepared by [request] (`launchReview`). Returns true if the launch was made. Google never says
+     * whether the dialog was shown or whether the user rated, and shows nothing to people who already rated or are over
+     * its quota. Never throws; failures are silent.
+     */
+    suspend fun show(activity: Activity, ticket: Any): Boolean
 }
 
 /** About › Rate on Google Play (Play build only): the Play Store app, else the Play web page. */

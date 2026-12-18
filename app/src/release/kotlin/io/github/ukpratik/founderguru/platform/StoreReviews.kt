@@ -12,5 +12,6 @@ object StoreReviews {
 
 private object NoStoreReview : StoreReview {
     override val available = false
-    override suspend fun launch(activity: Activity) = Unit
+    override suspend fun request(activity: Activity): Any? = null
+    override suspend fun show(activity: Activity, ticket: Any) = false
 }

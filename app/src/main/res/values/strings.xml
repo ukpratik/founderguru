@@ -317,7 +317,7 @@
     <string name="about_title">About</string>
     <string name="about_lede">FounderGuru %1$s · free and open source, GPL-3.0-or-later. No ads, no account, no tracking.</string>
     <string name="about_privacy">Privacy</string>
-    <string name="about_privacy_body">Nothing about you leaves this phone. Feed and image hosts see your IP address, as with any browser. The app stores stories, your saved stories and your settings on this phone only, and sends no analytics or crash reports. Questions: %1$s or %2$s.</string>
+    <string name="about_privacy_body">Nothing about you leaves this phone. Feed and image hosts see your IP address, as with any browser. The app stores stories, your saved stories and your settings (in the Google Play version, also whether and when it asked for a rating) on this phone only, and sends no analytics or crash reports. Questions: %1$s or %2$s.</string>
     <string name="about_group_contact">Contact</string>
     <string name="about_group_app">The app</string>
     <string name="about_publisher">Publisher</string>
@@ -343,6 +343,8 @@
     <string name="about_hosts_proxy">%1$s (third-party proxy for Show HN)</string>
     <string name="about_images">Images are loaded from the publishers\' own servers.</string>
     <string name="about_group_help">Help and support</string>
+    <string name="about_rate">Rate on Google Play</string>
+    <string name="about_rate_sub">Opens the Play Store listing</string>
     <string name="about_feedback">Send feedback</string>
     <string name="about_feedback_sub">Opens the issue tracker in your browser</string>
     <string name="about_donate">Donate</string>

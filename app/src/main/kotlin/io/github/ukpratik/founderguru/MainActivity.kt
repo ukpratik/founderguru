@@ -13,6 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.ukpratik.founderguru.data.Tab
@@ -28,6 +30,7 @@ import io.github.ukpratik.founderguru.ui.theme.DarkFg
 import io.github.ukpratik.founderguru.ui.theme.FounderGuruTheme
 import io.github.ukpratik.founderguru.ui.theme.LightFg
 import io.github.ukpratik.founderguru.ui.theme.isDark
+import kotlinx.coroutines.launch
 
 /** Single activity (LLD §5). System bars follow the app theme, not the system one (design-system §6). */
 class MainActivity : ComponentActivity() {
@@ -64,6 +67,17 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         (application as FounderGuruApp).container.foreground.onStart()
+    }
+
+    /** Back from a story (Custom Tab or browser): the natural pause for the Google Play rating prompt, if it is due. */
+    override fun onResume() {
+        super.onResume()
+        val container = (application as FounderGuruApp).container
+        lifecycleScope.launch {
+            container.review.onResume {
+                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) container.storeReview.launch(this@MainActivity)
+            }
+        }
     }
 
     override fun onStop() {

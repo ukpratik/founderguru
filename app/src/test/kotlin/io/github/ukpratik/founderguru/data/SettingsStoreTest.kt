@@ -9,6 +9,7 @@ import io.github.ukpratik.founderguru.core.digest.DigestMode
 import io.github.ukpratik.founderguru.core.feed.LensFilter
 import io.github.ukpratik.founderguru.core.model.Lens
 import io.github.ukpratik.founderguru.core.model.Region
+import io.github.ukpratik.founderguru.core.review.ReviewState
 import io.github.ukpratik.founderguru.data.prefs.Settings
 import io.github.ukpratik.founderguru.data.prefs.SettingsStore
 import io.github.ukpratik.founderguru.data.prefs.ThemePref
@@ -52,6 +53,10 @@ class SettingsStoreTest {
         first.dismissFailedNote(44)
         first.setTaggerVersion(2)
         first.setFirstSaveHintShown()
+        repeat(5) { first.incrementStoriesOpened() }
+        first.recordReviewAsk(20_000)
+        first.recordReviewAsk(20_001)
+        first.setRateTappedManually()
         job.cancelAndJoin()
 
         val second = SettingsStore(open(backgroundScope)).current()
@@ -61,6 +66,7 @@ class SettingsStoreTest {
                 lensLocal = LensFilter.Only(Lens.PLAYBOOKS), lensGlobal = LensFilter.Only(Lens.FUNDING), lastVisitLocal = 11,
                 lastVisitGlobal = 22, lastRefreshAt = 33, limitedBannerDismissed = setOf(Region.SEA), failedNoteDismissedAt = 44,
                 taggerVersion = 2, firstSaveHintShown = true,
+                review = ReviewState(storiesOpenedCount = 5, lastReviewAskEpochDay = 20_001, reviewAskCount = 2, rateTappedManually = true),
             ),
         )
     }

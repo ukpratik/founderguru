@@ -13,6 +13,7 @@ import io.github.ukpratik.founderguru.core.digest.DigestMode
 import io.github.ukpratik.founderguru.core.feed.LensFilter
 import io.github.ukpratik.founderguru.core.model.Lens
 import io.github.ukpratik.founderguru.core.model.Region
+import io.github.ukpratik.founderguru.core.review.ReviewState
 import io.github.ukpratik.founderguru.data.Tab
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -39,6 +40,8 @@ data class Settings(
     val taggerVersion: Int = 0,
     /** The "Saved · Undo" snackbar shows on the first save only (design-system §5). */
     val firstSaveHintShown: Boolean = false,
+    /** Rating-prompt state (Google Play build only; the F-Droid/GitHub build never writes it). Backed up with the settings. */
+    val review: ReviewState = ReviewState(),
 ) {
     fun lens(tab: Tab): LensFilter = if (tab == Tab.LOCAL) lensLocal else lensGlobal
     fun lastVisit(tab: Tab): Long? = if (tab == Tab.LOCAL) lastVisitLocal else lastVisitGlobal
@@ -76,6 +79,13 @@ class SettingsStore(private val store: DataStore<Preferences>) {
     suspend fun dismissFailedNote(at: Long) = store.edit { it[FAILED_DISMISSED_AT] = at }
     suspend fun setTaggerVersion(version: Int) = store.edit { it[TAGGER_VERSION] = version }
 
+    suspend fun incrementStoriesOpened() = store.edit { it[STORIES_OPENED] = (it[STORIES_OPENED] ?: 0) + 1 }
+    suspend fun recordReviewAsk(epochDay: Long) = store.edit {
+        it[LAST_REVIEW_ASK_DAY] = epochDay
+        it[REVIEW_ASK_COUNT] = (it[REVIEW_ASK_COUNT] ?: 0) + 1
+    }
+    suspend fun setRateTappedManually() = store.edit { it[RATE_TAPPED] = true }
+
     private fun read(p: Preferences) = Settings(
         onboardingDone = p[ONBOARDING_DONE] ?: false,
         region = p[REGION]?.let { enumOrNull<Region>(it) },
@@ -91,6 +101,12 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         failedNoteDismissedAt = p[FAILED_DISMISSED_AT] ?: 0,
         taggerVersion = p[TAGGER_VERSION] ?: 0,
         firstSaveHintShown = p[FIRST_SAVE_HINT] ?: false,
+        review = ReviewState(
+            storiesOpenedCount = p[STORIES_OPENED] ?: 0,
+            lastReviewAskEpochDay = p[LAST_REVIEW_ASK_DAY],
+            reviewAskCount = p[REVIEW_ASK_COUNT] ?: 0,
+            rateTappedManually = p[RATE_TAPPED] ?: false,
+        ),
     )
 
     private fun lensOf(value: String?): LensFilter = value?.let { enumOrNull<Lens>(it) }?.let(LensFilter::Only) ?: LensFilter.All
@@ -114,5 +130,9 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         private val FAILED_DISMISSED_AT = longPreferencesKey("failed_note_dismissed_at")
         private val TAGGER_VERSION = intPreferencesKey("tagger_version")
         private val FIRST_SAVE_HINT = booleanPreferencesKey("first_save_hint_shown")
+        private val STORIES_OPENED = intPreferencesKey("stories_opened_count")
+        private val LAST_REVIEW_ASK_DAY = longPreferencesKey("last_review_ask_epoch_day")
+        private val REVIEW_ASK_COUNT = intPreferencesKey("review_ask_count")
+        private val RATE_TAPPED = booleanPreferencesKey("rate_tapped_manually")
     }
 }

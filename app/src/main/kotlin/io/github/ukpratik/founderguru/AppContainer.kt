@@ -19,6 +19,10 @@ import io.github.ukpratik.founderguru.data.AppRefresher
 import io.github.ukpratik.founderguru.data.ForegroundRefresh
 import io.github.ukpratik.founderguru.data.Tab
 import io.github.ukpratik.founderguru.platform.DigestNotifier
+import io.github.ukpratik.founderguru.platform.StoreReview
+import io.github.ukpratik.founderguru.platform.StoreReviews
+import io.github.ukpratik.founderguru.core.review.ReviewPromptPolicy
+import io.github.ukpratik.founderguru.data.ReviewPrompter
 import io.github.ukpratik.founderguru.ui.components.Labels
 import io.github.ukpratik.founderguru.work.DigestRunner
 import io.github.ukpratik.founderguru.work.FgWorkerFactory
@@ -81,6 +85,10 @@ class AppContainer(context: Context, workManager: (Context) -> WorkManager = { W
     val foreground = ForegroundRefresh(settings, connectivity, refresher, clock, appScope)
     val visits = VisitTracker(settings, clock, appScope)
     val messages = UserMessages()
+
+    /** In-app rating (Google Play build only; a no-op in the F-Droid/GitHub and debug builds, chosen by source set). */
+    val storeReview: StoreReview = StoreReviews.create(appContext)
+    val review = ReviewPrompter(settings, ReviewPromptPolicy(clock), appScope, storeReview.available)
     val notifier = DigestNotifier(appContext)
     val scheduler = WorkScheduler({ workManager(appContext) }, clock)
     val digestRunner = DigestRunner(

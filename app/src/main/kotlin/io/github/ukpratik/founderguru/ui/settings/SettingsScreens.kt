@@ -390,6 +390,7 @@ fun AboutScreen(
     onSources: () -> Unit,
     onCopyDiagnostics: () -> Unit,
     onLicences: () -> Unit = {},
+    onRate: (() -> Unit)? = null,
 ) {
     val c = Fg.colors
     Column(Modifier.fillMaxSize().background(c.bg)) {
@@ -431,6 +432,12 @@ fun AboutScreen(
                 })
             }
             item { SectionHeader(stringResource(R.string.about_group_help)) }
+            // Google Play build only (null elsewhere).
+            if (onRate != null) {
+                item {
+                    SettingsRow(R.drawable.ic_heart, stringResource(R.string.about_rate), stringResource(R.string.about_rate_sub), onRate, Modifier.testTag("rate-row"), trailing = Trailing.EXTERNAL)
+                }
+            }
             item {
                 SettingsRow(R.drawable.ic_mail, stringResource(R.string.about_feedback), stringResource(R.string.about_feedback_sub), { onOpen(AboutLinks.ISSUES) }, trailing = Trailing.EXTERNAL)
             }

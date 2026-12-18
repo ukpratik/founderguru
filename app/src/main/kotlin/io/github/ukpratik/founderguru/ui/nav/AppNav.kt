@@ -63,6 +63,7 @@ import io.github.ukpratik.founderguru.data.Tab
 import io.github.ukpratik.founderguru.data.UserMessage
 import io.github.ukpratik.founderguru.platform.ArticleOpener
 import io.github.ukpratik.founderguru.platform.Sharer
+import io.github.ukpratik.founderguru.platform.StoreListing
 import io.github.ukpratik.founderguru.ui.components.FgIcon
 import io.github.ukpratik.founderguru.ui.components.Hairline
 import io.github.ukpratik.founderguru.ui.components.StoryRowActions
@@ -248,7 +249,10 @@ fun MainScaffold(container: AppContainer, globalOnly: Boolean, dark: Boolean, me
         StoryRowActions(
             open = { row ->
                 when (ArticleOpener.open(context, row.url, dark)) {
-                    ArticleOpener.Result.OPENED -> markOpened(row)
+                    ArticleOpener.Result.OPENED -> {
+                        markOpened(row)
+                        container.review.onStoryOpened()
+                    }
                     ArticleOpener.Result.NO_BROWSER -> scope.launch {
                         if (snackbar.showSnackbar(noBrowser, copyLink, duration = duration) == SnackbarResult.ActionPerformed) copy(context, row.url)
                     }
@@ -275,7 +279,10 @@ fun MainScaffold(container: AppContainer, globalOnly: Boolean, dark: Boolean, me
             share = { row -> Sharer.share(context, row.title, row.url) },
             openInBrowser = { row ->
                 when (ArticleOpener.openInBrowser(context, row.url)) {
-                    ArticleOpener.Result.OPENED -> markOpened(row)
+                    ArticleOpener.Result.OPENED -> {
+                        markOpened(row)
+                        container.review.onStoryOpened()
+                    }
                     ArticleOpener.Result.NO_BROWSER -> scope.launch {
                         if (snackbar.showSnackbar(noBrowser, copyLink, duration = duration) == SnackbarResult.ActionPerformed) copy(context, row.url)
                     }
@@ -377,6 +384,15 @@ fun MainScaffold(container: AppContainer, globalOnly: Boolean, dark: Boolean, me
                     sourceCount = container.catalog.sources.size,
                     hosts = SourcesMapper.hosts(container.catalog.sources),
                     donateUrl = AboutLinks.DONATE,
+                    // Google Play build only: rating by hand also stops the in-app prompt for good.
+                    onRate = if (container.review.available) {
+                        {
+                            container.review.onRateTapped()
+                            if (!StoreListing.open(context)) scope.launch { snackbar.showSnackbar(noApp, duration = duration) }
+                        }
+                    } else {
+                        null
+                    },
                     onBack = { nav.popBackStack() },
                     onOpen = { open(it) },
                     onEmail = { address ->

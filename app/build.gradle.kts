@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId = "io.github.ukpratik.founderguru" // permanent (D-020, ADR-009); the Play build adds ".play" (ADR-010)
         // versionCode = MAJOR × 10000 + MINOR × 100 + PATCH (LLD §9, ADR-006): 1.0.0 → 10000.
-        versionCode = 10002
-        versionName = "1.0.2"
+        versionCode = 10003
+        versionName = "1.0.3"
     }
 
     // D-021 / ADR-006: the GitHub-release key lives in ~/.android-keys/, its passwords in ~/.gradle/gradle.properties
@@ -56,6 +56,7 @@ android {
             applicationIdSuffix = ".play"
             matchingFallbacks += "release"
             signingConfig = signingConfigs.findByName("play")
+            proguardFile("proguard-play.pro")
         }
     }
 
@@ -100,6 +101,14 @@ aboutLibraries {
     license {
         strictMode = com.mikepenz.aboutlibraries.plugin.StrictMode.FAIL
         allowedLicenses.addAll("Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "OFL-1.1")
+        // Google Play build only: the in-app review library and its Play services deps (never in the F-Droid/GitHub
+        // release, which scripts/check-no-google.sh keeps Google-free). Allowed for these groups only.
+        allowedLicensesMap.putAll(
+            mapOf(
+                "ASDKL" to listOf("com.google.android.gms"),
+                "PCSDKToS" to listOf("com.google.android.play"),
+            ),
+        )
     }
 }
 
@@ -120,6 +129,8 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    // Google Play build type only: in-app review (src/play). Release (F-Droid/GitHub) and debug get a no-op and no Google code.
+    "playImplementation"(libs.play.review.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.truth)

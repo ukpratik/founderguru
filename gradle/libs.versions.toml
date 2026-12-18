@@ -8,7 +8,7 @@ compileSdk = "37"
 targetSdk = "36"
 minSdk = "26"
 # Libraries
-composeBom = "2026.09.00"
+composeBom = "2026.12.00"
 coreKtx = "1.19.1"
 activityCompose = "1.13.0"
 lifecycle = "2.11.0"
